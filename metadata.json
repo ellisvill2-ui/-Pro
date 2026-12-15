@@ -1,0 +1,8 @@
+{
+  "name": "안전순찰 Pro - 건설현장 안전점검 및 사진대지 관리",
+  "description": "건설현장 안전순찰 점검, 3x3 위험성 평가, 협력업체 시정조치 통보 및 A4 개선 전·후 사진대지 보고서 출력 통합 웹앱",
+  "requestFramePermissions": [],
+  "majorCapabilities": [
+    "MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"
+  ]
+}
