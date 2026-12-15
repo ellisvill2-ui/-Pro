@@ -1,5 +1,5 @@
 import React, { useEffect, useRef, useState } from 'react';
-import { ImagePlus, Sparkles, Upload, X } from 'lucide-react';
+import { Highlighter, ImagePlus, Sparkles, Upload, X } from 'lucide-react';
 import { SAMPLE_PHOTO_PRESETS } from '../data/sampleData';
 import {
   ActionStatus,
@@ -15,6 +15,7 @@ import {
 } from '../types/safety';
 import { compressImageFile } from '../utils/exportUtils';
 import { InspectionPhoto } from './InspectionPhoto';
+import { PhotoMarkupModal } from './PhotoMarkupModal';
 
 interface InspectionFormModalProps {
   isOpen: boolean;
@@ -72,6 +73,7 @@ export const InspectionFormModal: React.FC<InspectionFormModalProps> = ({
   const [afterImage, setAfterImage] = useState('');
   const [formError, setFormError] = useState('');
   const [isUploading, setIsUploading] = useState(false);
+  const [markupTarget, setMarkupTarget] = useState<'before' | 'after' | null>(null);
 
   const beforeInputRef = useRef<HTMLInputElement>(null);
   const afterInputRef = useRef<HTMLInputElement>(null);
@@ -624,15 +626,27 @@ export const InspectionFormModal: React.FC<InspectionFormModalProps> = ({
                   className="hidden"
                   onChange={(e) => handleFileUpload(e.target.files?.[0], 'before')}
                 />
-                <button
-                  type="button"
-                  disabled={isUploading}
-                  onClick={() => beforeInputRef.current?.click()}
-                  className="inline-flex w-full items-center justify-center gap-1.5 rounded-lg border border-slate-200 bg-white py-2 text-xs font-medium text-slate-700 hover:bg-slate-50"
-                >
-                  <Upload className="h-3.5 w-3.5" />
-                  <span>{beforeImage ? '개선 전 사진 교체' : '개선 전 사진 업로드'}</span>
-                </button>
+                <div className="flex items-center gap-2">
+                  <button
+                    type="button"
+                    disabled={isUploading}
+                    onClick={() => beforeInputRef.current?.click()}
+                    className="inline-flex flex-1 items-center justify-center gap-1.5 rounded-lg border border-slate-200 bg-white py-2 text-xs font-medium text-slate-700 hover:bg-slate-50"
+                  >
+                    <Upload className="h-3.5 w-3.5" />
+                    <span>{beforeImage ? '사진 교체' : '개선 전 사진 업로드'}</span>
+                  </button>
+                  {beforeImage && (
+                    <button
+                      type="button"
+                      onClick={() => setMarkupTarget('before')}
+                      className="inline-flex items-center justify-center gap-1.5 whitespace-nowrap shrink-0 rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-xs font-semibold text-red-700 transition-colors hover:bg-red-100"
+                    >
+                      <Highlighter className="h-3.5 w-3.5" />
+                      <span>위험부위 표시</span>
+                    </button>
+                  )}
+                </div>
               </div>
 
               {/* After Upload */}
@@ -669,15 +683,27 @@ export const InspectionFormModal: React.FC<InspectionFormModalProps> = ({
                   className="hidden"
                   onChange={(e) => handleFileUpload(e.target.files?.[0], 'after')}
                 />
-                <button
-                  type="button"
-                  disabled={isUploading}
-                  onClick={() => afterInputRef.current?.click()}
-                  className="inline-flex w-full items-center justify-center gap-1.5 rounded-lg border border-slate-200 bg-white py-2 text-xs font-medium text-slate-700 hover:bg-slate-50"
-                >
-                  <Upload className="h-3.5 w-3.5" />
-                  <span>{afterImage ? '개선 후 사진 교체' : '개선 후 사진 업로드'}</span>
-                </button>
+                <div className="flex items-center gap-2">
+                  <button
+                    type="button"
+                    disabled={isUploading}
+                    onClick={() => afterInputRef.current?.click()}
+                    className="inline-flex flex-1 items-center justify-center gap-1.5 rounded-lg border border-slate-200 bg-white py-2 text-xs font-medium text-slate-700 hover:bg-slate-50"
+                  >
+                    <Upload className="h-3.5 w-3.5" />
+                    <span>{afterImage ? '사진 교체' : '개선 후 사진 업로드'}</span>
+                  </button>
+                  {afterImage && (
+                    <button
+                      type="button"
+                      onClick={() => setMarkupTarget('after')}
+                      className="inline-flex items-center justify-center gap-1.5 whitespace-nowrap shrink-0 rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-xs font-semibold text-red-700 transition-colors hover:bg-red-100"
+                    >
+                      <Highlighter className="h-3.5 w-3.5" />
+                      <span>위험부위 표시</span>
+                    </button>
+                  )}
+                </div>
               </div>
             </div>
           </div>
@@ -701,6 +727,21 @@ export const InspectionFormModal: React.FC<InspectionFormModalProps> = ({
           </div>
         </form>
       </div>
+
+      <PhotoMarkupModal
+        isOpen={markupTarget !== null}
+        imageSrc={markupTarget === 'before' ? beforeImage : afterImage}
+        title={markupTarget === 'before' ? '개선 전(Before) 사진' : '개선 후(After) 사진'}
+        onClose={() => setMarkupTarget(null)}
+        onSave={(markedDataUrl) => {
+          if (markupTarget === 'before') {
+            setBeforeImage(markedDataUrl);
+          } else if (markupTarget === 'after') {
+            setAfterImage(markedDataUrl);
+          }
+          setMarkupTarget(null);
+        }}
+      />
     </div>
   );
 };
