@@ -63,6 +63,10 @@
     page-break-inside: avoid;
     break-inside: avoid;
   }
+
+  .print-photo-frame {
+    max-height: 185px !important;
+  }
 }
 
 @media screen {

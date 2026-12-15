@@ -17,6 +17,26 @@ export interface RiskEvaluation {
   actionGuide: string;
 }
 
+export interface MarkupPoint {
+  x: number;
+  y: number;
+}
+
+export type MarkupTool = 'select' | 'circle' | 'rect' | 'arrow' | 'marker' | 'text';
+
+export interface MarkupStyleProps {
+  id: string;
+  color: string;
+  strokeWidth: number;
+}
+
+export type MarkupAnnotation =
+  | ({ type: 'circle'; start: MarkupPoint; end: MarkupPoint } & MarkupStyleProps)
+  | ({ type: 'rect'; start: MarkupPoint; end: MarkupPoint } & MarkupStyleProps)
+  | ({ type: 'arrow'; start: MarkupPoint; end: MarkupPoint } & MarkupStyleProps)
+  | ({ type: 'marker'; point: MarkupPoint; number: number } & MarkupStyleProps)
+  | ({ type: 'text'; point: MarkupPoint; text: string } & MarkupStyleProps);
+
 export interface SafetyInspection {
   id: string;
   docNumber: string;
@@ -33,6 +53,13 @@ export interface SafetyInspection {
   severity: 1 | 2 | 3;
   beforeImage: string; // URL, base64, or "svg:<key>"
   afterImage: string;  // URL, base64, or "svg:<key>" or ""
+  beforeRawImage?: string;
+  beforeMarkups?: MarkupAnnotation[];
+  afterRawImage?: string;
+  afterMarkups?: MarkupAnnotation[];
+  completedAt?: string;
+  actionVerifier?: string;
+  actionSignature?: string;
   createdAt: string;
   updatedAt: string;
 }

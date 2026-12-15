@@ -653,6 +653,18 @@ export function App() {
             setEditingItem(target);
             setIsFormOpen(true);
           }}
+          onUpdateCompletion={(id, payload) => {
+            const now = new Date().toISOString();
+            setInspections((prev) =>
+              prev.map((it) =>
+                it.id === id ? { ...it, ...payload, updatedAt: now } : it
+              )
+            );
+            setCompareItem((prev) =>
+              prev && prev.id === id ? { ...prev, ...payload, updatedAt: now } : prev
+            );
+            showToast('조치 완료 일시 및 확인 표기가 저장되었습니다.');
+          }}
         />
 
         <BackupRestoreModal

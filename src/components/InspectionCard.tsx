@@ -170,7 +170,7 @@ export const InspectionCard: React.FC<InspectionCardProps> = ({
             </div>
 
             <div className="border-t border-slate-100 pt-2.5">
-              <div className="flex items-center justify-between gap-2">
+              <div className="flex flex-wrap items-center justify-between gap-2">
                 <p className="text-xs font-semibold text-slate-500">시정조치 내용</p>
                 <span className="font-mono-tabular text-xs font-medium text-slate-600">
                   시정기한 {item.dueDate}
@@ -179,6 +179,31 @@ export const InspectionCard: React.FC<InspectionCardProps> = ({
               <p className="mt-1 text-xs leading-relaxed text-slate-700">
                 {item.actionPlan || '협력업체 조치 진행 중 (완료 후 내용 입력)'}
               </p>
+              {(item.completedAt ||
+                item.actionVerifier ||
+                (item.beforeMarkups?.length ?? 0) + (item.afterMarkups?.length ?? 0) > 0) && (
+                <div className="mt-1.5 flex flex-wrap items-center gap-x-2 gap-y-0.5 text-[11px] text-slate-500">
+                  {item.completedAt && (
+                    <span className="font-mono-tabular text-emerald-700">
+                      조치완료 {item.completedAt}
+                    </span>
+                  )}
+                  {item.completedAt && item.actionVerifier && (
+                    <span aria-hidden="true">·</span>
+                  )}
+                  {item.actionVerifier && <span>{item.actionVerifier}</span>}
+                  {((item.beforeMarkups?.length ?? 0) + (item.afterMarkups?.length ?? 0)) > 0 && (
+                    <>
+                      {(item.completedAt || item.actionVerifier) && (
+                        <span aria-hidden="true">·</span>
+                      )}
+                      <span className="font-mono-tabular text-slate-600">
+                        마킹 레이어 {(item.beforeMarkups?.length ?? 0) + (item.afterMarkups?.length ?? 0)}건
+                      </span>
+                    </>
+                  )}
+                </div>
+              )}
             </div>
           </div>
 

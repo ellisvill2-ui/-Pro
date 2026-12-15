@@ -201,7 +201,7 @@ export const InspectionPhoto: React.FC<InspectionPhotoProps> = ({
 
   if (src.startsWith('svg:')) {
     return (
-      <div className={`relative aspect-[4/3] w-full overflow-hidden border border-slate-200 bg-slate-100 ${printMode ? '' : 'rounded-lg'}`}>
+      <div className={`relative aspect-[4/3] w-full overflow-hidden border border-slate-200 bg-slate-100 ${printMode ? 'print-photo-frame' : 'rounded-lg'}`}>
         <SvgTechnicalScene kind={src} />
         <span
           className={`absolute top-2 left-2 px-2 py-0.5 text-[11px] font-semibold tracking-tight ${
@@ -215,7 +215,7 @@ export const InspectionPhoto: React.FC<InspectionPhotoProps> = ({
   }
 
   return (
-    <div className={`relative aspect-[4/3] w-full overflow-hidden border border-slate-200 bg-slate-100 ${printMode ? '' : 'rounded-lg'}`}>
+    <div className={`relative aspect-[4/3] w-full overflow-hidden border border-slate-200 bg-slate-100 ${printMode ? 'print-photo-frame' : 'rounded-lg'}`}>
       {imgError ? (
         <div className="flex h-full w-full flex-col items-center justify-center bg-slate-100 p-4 text-center text-slate-500">
           <ImageOff className="mb-1.5 h-5 w-5 text-slate-400" />

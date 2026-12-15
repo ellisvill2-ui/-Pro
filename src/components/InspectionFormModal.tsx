@@ -1,10 +1,11 @@
 import React, { useEffect, useRef, useState } from 'react';
-import { Highlighter, ImagePlus, Sparkles, Upload, X } from 'lucide-react';
+import { Clock, Highlighter, ImagePlus, PenTool, Sparkles, Upload, X } from 'lucide-react';
 import { SAMPLE_PHOTO_PRESETS } from '../data/sampleData';
 import {
   ActionStatus,
   evaluateRisk,
   FREQUENCY_LABELS,
+  MarkupAnnotation,
   SafetyInspection,
   SEVERITY_LABELS,
   STATUS_LIST,
@@ -16,6 +17,7 @@ import {
 import { compressImageFile } from '../utils/exportUtils';
 import { InspectionPhoto } from './InspectionPhoto';
 import { PhotoMarkupModal } from './PhotoMarkupModal';
+import { SignaturePad } from './SignaturePad';
 
 interface InspectionFormModalProps {
   isOpen: boolean;
@@ -71,6 +73,15 @@ export const InspectionFormModal: React.FC<InspectionFormModalProps> = ({
   const [actionPlan, setActionPlan] = useState('');
   const [beforeImage, setBeforeImage] = useState('');
   const [afterImage, setAfterImage] = useState('');
+  const [beforeRawImage, setBeforeRawImage] = useState('');
+  const [beforeMarkups, setBeforeMarkups] = useState<MarkupAnnotation[]>([]);
+  const [afterRawImage, setAfterRawImage] = useState('');
+  const [afterMarkups, setAfterMarkups] = useState<MarkupAnnotation[]>([]);
+  const [completedAt, setCompletedAt] = useState('');
+  const [actionVerifier, setActionVerifier] = useState('');
+  const [actionSignature, setActionSignature] = useState('');
+  const [showSignPad, setShowSignPad] = useState(false);
+
   const [formError, setFormError] = useState('');
   const [isUploading, setIsUploading] = useState(false);
   const [markupTarget, setMarkupTarget] = useState<'before' | 'after' | null>(null);
@@ -81,6 +92,7 @@ export const InspectionFormModal: React.FC<InspectionFormModalProps> = ({
   useEffect(() => {
     if (!isOpen) return;
     setFormError('');
+    setShowSignPad(false);
     if (editingItem) {
       setDocNumber(editingItem.docNumber);
       setDate(editingItem.date);
@@ -96,6 +108,13 @@ export const InspectionFormModal: React.FC<InspectionFormModalProps> = ({
       setActionPlan(editingItem.actionPlan);
       setBeforeImage(editingItem.beforeImage);
       setAfterImage(editingItem.afterImage);
+      setBeforeRawImage(editingItem.beforeRawImage ?? '');
+      setBeforeMarkups(editingItem.beforeMarkups ?? []);
+      setAfterRawImage(editingItem.afterRawImage ?? '');
+      setAfterMarkups(editingItem.afterMarkups ?? []);
+      setCompletedAt(editingItem.completedAt ?? '');
+      setActionVerifier(editingItem.actionVerifier ?? '');
+      setActionSignature(editingItem.actionSignature ?? '');
     } else {
       const defaultRule = TRADE_REGULATIONS['가설·비계'][0];
       setDocNumber(nextDocNumber);
@@ -112,6 +131,13 @@ export const InspectionFormModal: React.FC<InspectionFormModalProps> = ({
       setActionPlan('');
       setBeforeImage('');
       setAfterImage('');
+      setBeforeRawImage('');
+      setBeforeMarkups([]);
+      setAfterRawImage('');
+      setAfterMarkups([]);
+      setCompletedAt('');
+      setActionVerifier('');
+      setActionSignature('');
     }
   }, [isOpen, editingItem, nextDocNumber, today]);
 
@@ -137,6 +163,16 @@ export const InspectionFormModal: React.FC<InspectionFormModalProps> = ({
     }
   };
 
+  const formatCurrentDateTime = () => {
+    const now = new Date();
+    const yyyy = now.getFullYear();
+    const mm = String(now.getMonth() + 1).padStart(2, '0');
+    const dd = String(now.getDate()).padStart(2, '0');
+    const hh = String(now.getHours()).padStart(2, '0');
+    const min = String(now.getMinutes()).padStart(2, '0');
+    return `${yyyy}-${mm}-${dd} ${hh}:${min}`;
+  };
+
   const handleFileUpload = async (
     file: File | undefined,
     target: 'before' | 'after'
@@ -148,10 +184,17 @@ export const InspectionFormModal: React.FC<InspectionFormModalProps> = ({
       const compressed = await compressImageFile(file);
       if (target === 'before') {
         setBeforeImage(compressed);
+        setBeforeRawImage(compressed);
+        setBeforeMarkups([]);
       } else {
         setAfterImage(compressed);
+        setAfterRawImage(compressed);
+        setAfterMarkups([]);
         if (status === '시정요청') {
           setStatus('조치완료');
+          if (!completedAt) {
+            setCompletedAt(formatCurrentDateTime());
+          }
         }
       }
     } catch (err) {
@@ -177,7 +220,11 @@ export const InspectionFormModal: React.FC<InspectionFormModalProps> = ({
   const handleFillSamplePhotos = () => {
     const pair = TRADE_SAMPLE_IMAGES[trade];
     setBeforeImage(pair.before);
+    setBeforeRawImage(pair.before);
+    setBeforeMarkups([]);
     setAfterImage(pair.after);
+    setAfterRawImage(pair.after);
+    setAfterMarkups([]);
   };
 
   const handleSubmit = (e: React.FormEvent) => {
@@ -211,6 +258,13 @@ export const InspectionFormModal: React.FC<InspectionFormModalProps> = ({
         severity,
         beforeImage,
         afterImage,
+        beforeRawImage: beforeRawImage || undefined,
+        beforeMarkups: beforeMarkups.length > 0 ? beforeMarkups : undefined,
+        afterRawImage: afterRawImage || undefined,
+        afterMarkups: afterMarkups.length > 0 ? afterMarkups : undefined,
+        completedAt: completedAt.trim() || undefined,
+        actionVerifier: actionVerifier.trim() || undefined,
+        actionSignature: actionSignature || undefined,
       },
       editingItem?.id
     );
@@ -568,6 +622,79 @@ export const InspectionFormModal: React.FC<InspectionFormModalProps> = ({
                 className="mt-1.5 w-full rounded-lg border border-slate-300 px-3 py-2.5 text-sm text-slate-900 placeholder:text-slate-400 focus:border-amber-600 focus:outline-none focus:ring-2 focus:ring-amber-600/20"
               />
             </div>
+
+            {/* Completion Timestamp & Verifier Confirmation (Non-PII) */}
+            <div className="grid grid-cols-1 gap-4 rounded-xl border border-slate-200 bg-slate-50 p-3.5 sm:grid-cols-2">
+              <div>
+                <div className="flex items-center justify-between gap-2">
+                  <label className="text-xs font-semibold text-slate-700">
+                    조치 완료 일시
+                  </label>
+                  <button
+                    type="button"
+                    onClick={() => setCompletedAt(formatCurrentDateTime())}
+                    className="inline-flex items-center gap-1 rounded border border-slate-300 bg-white px-2 py-0.5 text-[11px] font-medium text-slate-700 hover:border-amber-400 hover:bg-amber-50"
+                  >
+                    <Clock className="h-3 w-3 text-amber-600" />
+                    <span>현재 일시 채우기</span>
+                  </button>
+                </div>
+                <input
+                  type="text"
+                  value={completedAt}
+                  onChange={(e) => setCompletedAt(e.target.value)}
+                  placeholder="예: 2026-12-15 15:20"
+                  className="font-mono-tabular mt-1.5 w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-xs text-slate-900 placeholder:text-slate-400 focus:border-amber-600 focus:outline-none"
+                />
+              </div>
+
+              <div>
+                <div className="flex items-center justify-between gap-2">
+                  <label className="text-xs font-semibold text-slate-700">
+                    조치자·확인자 확인 표기 (서명)
+                  </label>
+                  <button
+                    type="button"
+                    onClick={() => setShowSignPad((v) => !v)}
+                    className="inline-flex items-center gap-1 rounded border border-slate-300 bg-white px-2 py-0.5 text-[11px] font-medium text-slate-700 hover:border-amber-400 hover:bg-amber-50"
+                  >
+                    <PenTool className="h-3 w-3 text-slate-600" />
+                    <span>{showSignPad ? '서명패드 닫기' : actionSignature ? '서명 보기·수정' : '터치 서명'}</span>
+                  </button>
+                </div>
+                <input
+                  type="text"
+                  value={actionVerifier}
+                  onChange={(e) => setActionVerifier(e.target.value)}
+                  placeholder="예: 안전보건관리팀 확인 · 협력업체 소장(인)"
+                  className="mt-1.5 w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-xs text-slate-900 placeholder:text-slate-400 focus:border-amber-600 focus:outline-none"
+                />
+                <div className="mt-1.5 flex flex-wrap gap-1">
+                  {[
+                    '안전보건관리팀 확인 완료',
+                    '시공사·협력업체 합동확인(인)',
+                  ].map((preset) => (
+                    <button
+                      key={preset}
+                      type="button"
+                      onClick={() => setActionVerifier(preset)}
+                      className="rounded border border-slate-200 bg-white px-2 py-0.5 text-[11px] text-slate-600 hover:border-amber-400 hover:text-slate-900"
+                    >
+                      {preset}
+                    </button>
+                  ))}
+                </div>
+              </div>
+
+              {showSignPad && (
+                <div className="sm:col-span-2">
+                  <SignaturePad
+                    value={actionSignature}
+                    onChange={(dataUrl) => setActionSignature(dataUrl)}
+                  />
+                </div>
+              )}
+            </div>
           </div>
 
           {/* Section 4: Before / After Photos */}
@@ -605,7 +732,11 @@ export const InspectionFormModal: React.FC<InspectionFormModalProps> = ({
                   {beforeImage && (
                     <button
                       type="button"
-                      onClick={() => setBeforeImage('')}
+                      onClick={() => {
+                        setBeforeImage('');
+                        setBeforeRawImage('');
+                        setBeforeMarkups([]);
+                      }}
                       className="text-[11px] font-medium text-red-600 hover:underline"
                     >
                       사진 삭제
@@ -643,7 +774,11 @@ export const InspectionFormModal: React.FC<InspectionFormModalProps> = ({
                       className="inline-flex items-center justify-center gap-1.5 whitespace-nowrap shrink-0 rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-xs font-semibold text-red-700 transition-colors hover:bg-red-100"
                     >
                       <Highlighter className="h-3.5 w-3.5" />
-                      <span>위험부위 표시</span>
+                      <span>
+                        {beforeMarkups.length > 0
+                          ? `마킹 재편집 (${beforeMarkups.length})`
+                          : '위험부위 표시'}
+                      </span>
                     </button>
                   )}
                 </div>
@@ -662,7 +797,11 @@ export const InspectionFormModal: React.FC<InspectionFormModalProps> = ({
                   {afterImage && (
                     <button
                       type="button"
-                      onClick={() => setAfterImage('')}
+                      onClick={() => {
+                        setAfterImage('');
+                        setAfterRawImage('');
+                        setAfterMarkups([]);
+                      }}
                       className="text-[11px] font-medium text-red-600 hover:underline"
                     >
                       사진 삭제
@@ -700,7 +839,11 @@ export const InspectionFormModal: React.FC<InspectionFormModalProps> = ({
                       className="inline-flex items-center justify-center gap-1.5 whitespace-nowrap shrink-0 rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-xs font-semibold text-red-700 transition-colors hover:bg-red-100"
                     >
                       <Highlighter className="h-3.5 w-3.5" />
-                      <span>위험부위 표시</span>
+                      <span>
+                        {afterMarkups.length > 0
+                          ? `마킹 재편집 (${afterMarkups.length})`
+                          : '위험부위 표시'}
+                      </span>
                     </button>
                   )}
                 </div>
@@ -730,14 +873,23 @@ export const InspectionFormModal: React.FC<InspectionFormModalProps> = ({
 
       <PhotoMarkupModal
         isOpen={markupTarget !== null}
-        imageSrc={markupTarget === 'before' ? beforeImage : afterImage}
+        baseImageSrc={
+          markupTarget === 'before'
+            ? beforeRawImage || beforeImage
+            : afterRawImage || afterImage
+        }
+        initialLayers={markupTarget === 'before' ? beforeMarkups : afterMarkups}
         title={markupTarget === 'before' ? '개선 전(Before) 사진' : '개선 후(After) 사진'}
         onClose={() => setMarkupTarget(null)}
-        onSave={(markedDataUrl) => {
+        onSave={(markedDataUrl, savedLayers, baseRawSrc) => {
           if (markupTarget === 'before') {
             setBeforeImage(markedDataUrl);
+            setBeforeRawImage(baseRawSrc);
+            setBeforeMarkups(savedLayers);
           } else if (markupTarget === 'after') {
             setAfterImage(markedDataUrl);
+            setAfterRawImage(baseRawSrc);
+            setAfterMarkups(savedLayers);
           }
           setMarkupTarget(null);
         }}

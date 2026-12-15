@@ -158,10 +158,31 @@ export const PhotoLogPrintSheets: React.FC<{
                           조치결과
                         </th>
                         <td className="px-2.5 py-1.5 leading-snug text-slate-800">
-                          {item.actionPlan || '조치 진행 중'}
-                          <span className="font-mono-tabular ml-2 text-[10px] text-slate-500">
-                            (시정기한: {item.dueDate})
-                          </span>
+                          <div>
+                            {item.actionPlan || '조치 진행 중'}
+                            <span className="font-mono-tabular ml-2 text-[10px] text-slate-500">
+                              (시정기한: {item.dueDate})
+                            </span>
+                          </div>
+                          {(item.completedAt || item.actionVerifier || item.actionSignature) && (
+                            <div className="mt-1 flex flex-wrap items-center gap-x-2 gap-y-0.5 border-t border-slate-200 pt-1 text-[10px] text-slate-600">
+                              {item.completedAt && (
+                                <span className="font-mono-tabular font-semibold text-slate-800">
+                                  조치일시: {item.completedAt}
+                                </span>
+                              )}
+                              {item.actionVerifier && (
+                                <span>확인: {item.actionVerifier}</span>
+                              )}
+                              {item.actionSignature && (
+                                <img
+                                  src={item.actionSignature}
+                                  alt="확인 서명"
+                                  className="h-5 border border-slate-300 bg-white px-0.5"
+                                />
+                              )}
+                            </div>
+                          )}
                         </td>
                       </tr>
                     </tbody>
