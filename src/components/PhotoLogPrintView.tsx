@@ -1,5 +1,5 @@
 import React from 'react';
-import { Printer } from 'lucide-react';
+import { Columns2, Printer } from 'lucide-react';
 import { evaluateRisk, SafetyInspection, SiteSettings } from '../types/safety';
 import { InspectionPhoto } from './InspectionPhoto';
 
@@ -8,6 +8,7 @@ interface PhotoLogPrintViewProps {
   settings: SiteSettings;
   isPreviewTab?: boolean;
   onTriggerPrint?: () => void;
+  onCompareItem?: (item: SafetyInspection) => void;
 }
 
 function chunkArray<T>(arr: T[], size: number): T[][] {
@@ -179,27 +180,49 @@ export const PhotoLogPreviewScreen: React.FC<PhotoLogPrintViewProps> = ({
   items,
   settings,
   onTriggerPrint,
+  onCompareItem,
 }) => {
   return (
     <div className="space-y-5">
-      <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-slate-200 bg-white px-5 py-4">
-        <div>
-          <h2 className="text-base font-semibold text-slate-900">
-            A4 개선 전·후 사진대지 미리보기
-          </h2>
-          <p className="text-xs text-slate-500">
-            A4 세로 용지 1매당 2건씩 표준 격자 양식으로 자동 배치되며, 인쇄 시 표 테두리가 분할되지 않습니다.
-          </p>
+      <div className="space-y-3 rounded-xl border border-slate-200 bg-white px-5 py-4">
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <div>
+            <h2 className="text-base font-semibold text-slate-900">
+              A4 개선 전·후 사진대지 미리보기
+            </h2>
+            <p className="text-xs text-slate-500">
+              A4 세로 용지 1매당 2건씩 표준 격자 양식으로 자동 배치되며, 인쇄 시 표 테두리가 분할되지 않습니다.
+            </p>
+          </div>
+          {onTriggerPrint && (
+            <button
+              type="button"
+              onClick={onTriggerPrint}
+              className="inline-flex min-h-[42px] items-center gap-2 whitespace-nowrap shrink-0 rounded-lg bg-slate-900 px-4 py-2 text-xs font-semibold text-white hover:bg-slate-800"
+            >
+              <Printer className="h-4 w-4 text-amber-400" />
+              <span>A4 사진대지 인쇄 / PDF 저장 ({items.length}건)</span>
+            </button>
+          )}
         </div>
-        {onTriggerPrint && (
-          <button
-            type="button"
-            onClick={onTriggerPrint}
-            className="inline-flex min-h-[42px] items-center gap-2 whitespace-nowrap shrink-0 rounded-lg bg-slate-900 px-4 py-2 text-xs font-semibold text-white hover:bg-slate-800"
-          >
-            <Printer className="h-4 w-4 text-amber-400" />
-            <span>A4 사진대지 인쇄 / PDF 저장 ({items.length}건)</span>
-          </button>
+
+        {onCompareItem && items.length > 0 && (
+          <div className="flex flex-wrap items-center gap-1.5 border-t border-slate-100 pt-3">
+            <span className="mr-1 inline-flex items-center gap-1 text-xs font-semibold text-slate-600">
+              <Columns2 className="h-3.5 w-3.5 text-slate-500" />
+              <span>개선 전/후 1:1 비교:</span>
+            </span>
+            {items.map((item) => (
+              <button
+                key={item.id}
+                type="button"
+                onClick={() => onCompareItem(item)}
+                className="whitespace-nowrap rounded-md border border-slate-200 bg-slate-50 px-2.5 py-1 text-xs font-medium text-slate-700 hover:border-amber-400 hover:bg-amber-50 hover:text-slate-900"
+              >
+                {item.docNumber} · {item.zone}
+              </button>
+            ))}
+          </div>
         )}
       </div>
 

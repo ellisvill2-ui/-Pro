@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import {
   Check,
+  Columns2,
   FileText,
   MessageSquareShare,
   Pencil,
@@ -21,6 +22,7 @@ interface InspectionCardProps {
   onStatusChange: (id: string, status: ActionStatus) => void;
   onCopyKakao: (item: SafetyInspection) => void;
   onOpenNotice: (item: SafetyInspection) => void;
+  onCompare: (item: SafetyInspection) => void;
   onEdit: (item: SafetyInspection) => void;
   onDelete: (id: string) => void;
 }
@@ -32,6 +34,7 @@ export const InspectionCard: React.FC<InspectionCardProps> = ({
   onStatusChange,
   onCopyKakao,
   onOpenNotice,
+  onCompare,
   onEdit,
   onDelete,
 }) => {
@@ -207,6 +210,15 @@ export const InspectionCard: React.FC<InspectionCardProps> = ({
               >
                 <FileText className="h-3.5 w-3.5 text-slate-500" />
                 <span>시정조치 요구서</span>
+              </button>
+
+              <button
+                type="button"
+                onClick={() => onCompare(item)}
+                className="inline-flex min-h-[40px] items-center gap-1.5 whitespace-nowrap shrink-0 rounded-lg border border-slate-200 bg-white px-3 py-2 text-xs font-medium text-slate-700 transition-colors hover:bg-slate-50 hover:text-slate-900"
+              >
+                <Columns2 className="h-3.5 w-3.5 text-slate-500" />
+                <span>개선 전/후 1:1 비교</span>
               </button>
             </div>
 

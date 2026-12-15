@@ -10,6 +10,7 @@ import {
   X,
 } from 'lucide-react';
 import { BackupRestoreModal } from './components/BackupRestoreModal';
+import { BeforeAfterCompareModal } from './components/BeforeAfterCompareModal';
 import {
   CorrectiveNoticeDocument,
   CorrectiveNoticeModal,
@@ -84,6 +85,7 @@ export function App() {
   const [isFormOpen, setIsFormOpen] = useState(false);
   const [editingItem, setEditingItem] = useState<SafetyInspection | null>(null);
   const [noticeItem, setNoticeItem] = useState<SafetyInspection | null>(null);
+  const [compareItem, setCompareItem] = useState<SafetyInspection | null>(null);
   const [isBackupOpen, setIsBackupOpen] = useState(false);
 
   // Filters & Selection
@@ -601,6 +603,7 @@ export function App() {
                     onStatusChange={handleStatusChange}
                     onCopyKakao={handleCopyKakao}
                     onOpenNotice={(target) => setNoticeItem(target)}
+                    onCompare={(target) => setCompareItem(target)}
                     onEdit={(target) => {
                       setEditingItem(target);
                       setIsFormOpen(true);
@@ -617,6 +620,7 @@ export function App() {
             settings={settings}
             isPreviewTab
             onTriggerPrint={() => triggerPrint('photolog')}
+            onCompareItem={(target) => setCompareItem(target)}
           />
         )}
       </main>
@@ -640,6 +644,15 @@ export function App() {
           onClose={() => setNoticeItem(null)}
           onCopyKakao={handleCopyKakao}
           onPrintNotice={() => triggerPrint('notice')}
+        />
+
+        <BeforeAfterCompareModal
+          item={compareItem}
+          onClose={() => setCompareItem(null)}
+          onEditItem={(target) => {
+            setEditingItem(target);
+            setIsFormOpen(true);
+          }}
         />
 
         <BackupRestoreModal
